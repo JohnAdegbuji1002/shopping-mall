@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .venv/
 backend/shop.db
+backend/auth.db
 
 # Node
 node_modules/

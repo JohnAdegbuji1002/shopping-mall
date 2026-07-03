@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { api } from "./api";
+import { api, token } from "./api";
 import SearchBar from "./components/SearchBar";
 import Filters from "./components/Filters";
 import ProductCard from "./components/ProductCard";
 import ProductModal from "./components/ProductModal";
 import CartDrawer from "./components/CartDrawer";
+import AuthModal from "./components/AuthModal";
 
 const PAGE_SIZE = 24;
 const EMPTY_FILTERS = { category: null, brand: null, price_min: null, price_max: null };
@@ -25,10 +26,18 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
 
+  const [user, setUser] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
+
   const active = filters.category || filters.brand || filters.price_min != null || filters.price_max != null;
   const browsing = query === "" && !active;
 
   useEffect(() => { api.categories().then(setCategories).catch(() => {}); }, []);
+
+  // restore session on load if a token is stored
+  useEffect(() => {
+    if (token.get()) api.me().then(setUser).catch(() => token.clear());
+  }, []);
 
   const runSearch = useCallback(async (pg, append) => {
     setLoading(true);
@@ -67,6 +76,14 @@ export default function App() {
 
   const loadMore = () => { const next = page + 1; setPage(next); runSearch(next, true); };
 
+  const onAuth = (tok, u) => {
+    token.set(tok);
+    setUser(u);
+    setAuthOpen(false);
+    flash(`Signed in as ${u.email}`);
+  };
+  const signOut = () => { token.clear(); setUser(null); flash("Signed out"); };
+
   return (
     <>
       <header className="hdr">
@@ -79,6 +96,14 @@ export default function App() {
         <button className="cart-btn" onClick={() => setCartOpen(true)}>
           Cart {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
         </button>
+        {user ? (
+          <div className="account">
+            <span className="account-email" title={user.email}>{user.email}</span>
+            <button className="account-btn" onClick={signOut}>Sign out</button>
+          </div>
+        ) : (
+          <button className="account-btn primary" onClick={() => setAuthOpen(true)}>Sign in</button>
+        )}
       </header>
 
       {browsing ? (
@@ -164,6 +189,7 @@ export default function App() {
         <CartDrawer items={cart} onClose={() => setCartOpen(false)} onQty={setQty}
           onCheckout={() => flash("Checkout is a demo stub — wire your payment provider here.")} />
       )}
+      {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onAuth={onAuth} />}
       {toast && <div className="toast">{toast}</div>}
     </>
   );

@@ -87,6 +87,22 @@ hybrid-shop/
 | GET | `/api/suggest?q=` | autocomplete suggestions |
 | GET | `/api/products/{id}` | product detail |
 | GET | `/api/categories` | category list with counts |
+| POST | `/api/auth/signup` | `{email, password}` → `{token, user}` |
+| POST | `/api/auth/login` | `{email, password}` → `{token, user}` |
+| GET | `/api/auth/me` | current user (send `Authorization: Bearer <token>`) |
+
+## Accounts
+
+Sign up / sign in from the header. Accounts are stored in a **separate**
+`auth.db` (created automatically on first run), so re-running `ingest.py` — which
+rebuilds the product database — never affects users. Passwords are hashed with
+PBKDF2-HMAC-SHA256 and a per-user salt; sessions use HMAC-signed tokens kept in
+the browser's local storage. The whole auth layer is standard-library only — no
+extra pip installs.
+
+For production, set an `AUTH_SECRET` environment variable (the default is a
+development placeholder) and consider a vetted library such as `passlib` for
+hashing and `PyJWT` for tokens.
 
 ---
 

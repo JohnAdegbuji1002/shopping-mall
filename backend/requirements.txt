@@ -5,5 +5,6 @@ numpy>=1.26
 scipy>=1.11
 scikit-learn>=1.4
 
+# Auth uses only the Python standard library -- no extra packages needed.
 # --- Optional: real embeddings for the semantic path (see search.py) ---
-# sentence-transformers==3.3.1
+# sentence-transformers>=3.0

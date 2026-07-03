@@ -1,0 +1,9 @@
+fastapi>=0.115
+uvicorn[standard]>=0.34
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+
+# --- Optional: real embeddings for the semantic path (see search.py) ---
+# sentence-transformers==3.3.1
